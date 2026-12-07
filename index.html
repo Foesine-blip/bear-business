@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bear Business — PAYIK GAMES</title>
+<style>
+:root{--ink:#17251c;--green:#236b45;--mint:#e8f4e8;--gold:#f2c65d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(#b8e3f0,#eaf5df 45%,#b5d69c);color:var(--ink)}
+main{max-width:760px;margin:auto;padding:16px}
+.hero{padding:22px;border-radius:22px;background:linear-gradient(135deg,#183e32,#286c4b);color:white;box-shadow:0 8px 24px #163a3030}
+h1{margin:0;font-size:clamp(28px,7vw,44px)}
+.tag{opacity:.85;font-weight:700;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat,.panel{background:#ffffffdf;border:1px solid #ffffffaa;border-radius:18px;padding:15px;box-shadow:0 5px 16px #27452a14}
+.big{font-size:27px;font-weight:800;color:#1c7546}
+.scene{margin:14px 0;padding:20px;border-radius:20px;background:linear-gradient(#8fc9dc 0 42%,#80b86e 42% 100%);text-align:center;min-height:180px;position:relative;overflow:hidden}
+.sun{font-size:38px}
+.forest{font-size:35px;letter-spacing:5px}
+.bear{font-size:65px;display:block;filter:drop-shadow(0 5px 2px #405d3c44)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{border:0;border-radius:14px;padding:14px 10px;background:#236b45;color:white;font-size:15px;font-weight:750;cursor:pointer}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.action small{display:block;font-weight:500;opacity:.9;margin-top:4px}
+h2{font-size:20px;margin:4px 0 12px}
+.muted{color:#53665a;font-size:14px}
+.message{margin-top:12px;padding:12px;border-radius:12px;background:#f4f8e9;min-height:48px}
+.upgrade{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #dce8da}
+.upgrade button{background:#e5b844;color:#352a0b;border:0;border-radius:10px;padding:10px 12px;font-weight:800}
+footer{text-align:center;color:#47604c;font-size:12px;padding:20px}
+@media(max-width:430px){.actions{grid-template-columns:1fr}.scene{min-height:160px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="tag">PAYIK GAMES PRESENTEERT</div>
+<h1>🐻 BEAR BUSINESS</h1>
+<p>Verken het bos, help beren en bouw jouw eigen opvang!</p>
+</header>
+<section class="stats">
+<div class="stat"><div class="muted">SPEELGELD</div><div class="big" id="money">€0</div></div>
+<div class="stat"><div class="muted">OPVANG-LEVEL</div><div class="big" id="level">1</div></div>
+</section>
+<section class="scene">
+<div class="sun">☀️</div>
+<div class="forest">🌲 🌳 🌲 🌳</div>
+<span class="bear">🐻</span>
+<strong>Welkom in jouw bos!</strong>
+</section>
+<section class="panel">
+<h2>Wat ga je doen?</h2>
+<p class="muted">Verdien speelgeld door de natuur te verzorgen. Alle bedragen zijn nep-speelgeld.</p>
+<div class="actions">
+<button class="action" onclick="doAction('photo')">📸 Beer fotograferen<small>+ €150</small></button>
+<button class="action" onclick="doAction('clean')">🌳 Bos opruimen<small>+ €100</small></button>
+<button class="action" onclick="doAction('food')">🥕 Voer klaarzetten<small>+ €125</small></button>
+<button class="action" onclick="doAction('habitat')">🏡 Schuilplek verbeteren<small>+ €200</small></button>
+</div>
+<div class="message" id="message" role="status">Kies een activiteit om te beginnen!</div>
+</section>
+<section class="panel" style="margin-top:14px">
+<h2>🛠️ Upgrades</h2>
+<div class="upgrade"><div><strong>💻 Computer</strong><div class="muted">Beheer je opvang digitaal</div></div><button id="computerBtn" onclick="buyComputer()">€1.000 kopen</button></div>
+<div class="upgrade"><div><strong>🌿 Grotere opvang</strong><div class="muted">Verdien 50 extra speelgeld per activiteit</div></div><button id="gardenBtn" onclick="buyGarden()">€1.500 kopen</button></div>
+<p class="muted" id="upgradeStatus">Je hebt nog geen upgrades gekocht.</p>
+</section>
+<footer>PAYIK GAMES • BEAR BUSINESS • Alleen speelgeld — geen echte dieren worden gevangen of verkocht.</footer>
+</main>
+<script>
+let money=0,level=1,computer=false,garden=false;
+const fmt=n=>'€'+n.toLocaleString('nl-NL');
+function update(){
+document.getElementById('money').textContent=fmt(money);
+document.getElementById('level').textContent=level;
+document.getElementById('computerBtn').textContent=computer?'Gekocht ✓':'€1.000 kopen';
+document.getElementById('computerBtn').disabled=computer||money<1000;
+document.getElementById('gardenBtn').textContent=garden?'Gekocht ✓':'€1.500 kopen';
+document.getElementById('gardenBtn').disabled=garden||money<1500;
+document.getElementById('upgradeStatus').textContent=(computer||garden)?'Gekocht: '+[computer?'computer':'',garden?'grotere opvang':''].filter(Boolean).join(' en '):'Je hebt nog geen upgrades gekocht.';
+}
+function doAction(type){
+const base={photo:150,clean:100,food:125,habitat:200};
+const names={photo:'Je hebt een mooie foto van een beer gemaakt!',clean:'Het bos is weer schoon. Goed gedaan!',food:'Het voer staat klaar op een veilige plek!',habitat:'De schuilplek is verbeterd!'};
+const amount=base[type]+(garden?50:0);
+money+=amount;level=Math.floor(money/500)+1;
+document.getElementById('message').textContent=names[type]+' Je verdient '+fmt(amount)+' speelgeld.';
+update();
+}
+function buyComputer(){if(!computer&&money>=1000){money-=1000;computer=true;document.getElementById('message').textContent='Computer gekocht! Je kunt nu je opvang digitaal beheren.';update();}}
+function buyGarden(){if(!garden&&money>=1500){money-=1500;garden=true;document.getElementById('message').textContent='Grotere opvang gekocht! Elke activiteit levert nu extra speelgeld op.';update();}}
+update();
+</script>
+</body>
+</html>
+
